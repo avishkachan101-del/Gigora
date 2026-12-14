@@ -84,6 +84,124 @@ section{padding:45px 5%}
 .card-image{height:190px}
 .cta h2{font-size:25px}
 }
+/* GIGORA PREMIUM AUTH DESIGN */
+#auth-modal {
+  backdrop-filter: blur(8px);
+  padding: 20px;
+}
+
+.auth-container {
+  width: 100%;
+  max-width: 950px;
+  min-height: 560px;
+  background: white;
+  border-radius: 22px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  box-shadow: 0 25px 80px #0004;
+}
+
+.auth-visual {
+  background:
+    linear-gradient(135deg,#28164bb0,#7255df55),
+    url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=1200');
+  background-size: cover;
+  background-position: center;
+  color: white;
+  padding: 45px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.auth-visual h1 {
+  font-size: 38px;
+  line-height: 1.2;
+  margin-top: 50px;
+}
+
+.auth-visual p {
+  font-size: 16px;
+  line-height: 1.7;
+  margin-top: 18px;
+}
+
+.auth-form {
+  padding: 45px 35px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 25px;
+  border-bottom: 1px solid #eee;
+  margin: 25px 0;
+}
+
+.auth-tabs button {
+  background: none;
+  border: none;
+  padding: 12px 0;
+  font-size: 16px;
+  color: #888;
+}
+
+.auth-tabs button.active {
+  color: #7255df;
+  border-bottom: 3px solid #7255df;
+  font-weight: bold;
+}
+
+.auth-form input {
+  width: 100%;
+  padding: 14px;
+  margin: 9px 0;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  outline-color: #7255df;
+}
+
+.auth-submit {
+  width: 100%;
+  padding: 15px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 9px;
+  background: #7255df;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.auth-submit:hover {
+  background: #5d40c7;
+}
+
+@media(max-width:650px) {
+  .auth-container {
+    grid-template-columns: 1fr;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .auth-visual {
+    min-height: 190px;
+    padding: 25px;
+  }
+
+  .auth-visual h1 {
+    font-size: 27px;
+    margin-top: 20px;
+  }
+
+  .auth-form {
+    padding: 25px;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -262,22 +380,81 @@ const supabaseClient = window.supabase.createClient(
 
 console.log("Gigora Supabase Connected!");
 </script>
+<div id="auth-modal"
 <div id="auth-modal" style="display:none; position:fixed; inset:0; background:#0009; z-index:9999; justify-content:center; align-items:center;">
-  <div style="background:white; padding:30px; border-radius:15px; width:90%; max-width:400px;">
-    <h2 id="auth-title">Create Account</h2>
-    <input id="auth-name" placeholder="Full Name" style="width:100%;padding:12px;margin:8px 0;">
-    <input id="auth-email" type="email" placeholder="Email" style="width:100%;padding:12px;margin:8px 0;">
-    <input id="auth-password" type="password" placeholder="Password" style="width:100%;padding:12px;margin:8px 0;">
-    <button onclick="gigoraRegister()" style="width:100%;padding:12px;background:#6c3bea;color:white;border:0;border-radius:8px;">Register</button>
-    <button onclick="gigoraLogin()" style="width:100%;padding:12px;margin-top:8px;">Login</button>
-    <button onclick="document.getElementById('auth-modal').style.display='none'" style="width:100%;padding:8px;margin-top:8px;">Close</button>
-    <p id="auth-message"></p>
+  <div class="auth-container">
+
+    <div class="auth-visual">
+      <div class="logo" style="color:white">Gigora</div>
+      <div>
+        <h1>Your Skills.<br>Your World.</h1>
+        <p>Connect with amazing clients and talented freelancers from around the world.</p>
+      </div>
+      <p>© 2026 Gigora</p>
+    </div>
+
+    <div class="auth-form">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2 id="auth-title">Welcome to Gigora</h2>
+        <button onclick="document.getElementById('auth-modal').style.display='none'" style="border:0;background:none;font-size:25px">×</button>
+      </div>
+
+      <p style="color:#888;margin-top:10px">Sign in or create your free account.</p>
+
+      <div class="auth-tabs">
+        <button class="active" id="login-tab" onclick="switchAuth('login')">Sign In</button>
+        <button id="register-tab" onclick="switchAuth('register')">Join Gigora</button>
+      </div>
+
+      <input id="auth-name" placeholder="Full Name" style="display:none">
+      <input id="auth-email" type="email" placeholder="Email Address">
+      <input id="auth-password" type="password" placeholder="Password">
+
+      <button class="auth-submit" id="auth-action" onclick="gigoraLogin()">Sign In</button>
+
+      <p id="auth-message" style="font-size:13px;margin-top:15px;color:#7255df"></p>
+
+      <p style="text-align:center;font-size:12px;color:#999;margin-top:20px">
+        By continuing, you agree to Gigora's Terms & Privacy Policy.
+      </p>
+    </div>
+
+  </div>
+</div>
+
   </div>
 </div>
 
 <script>
+function openGigoraAuth()
+let currentAuthMode = 'login';
+
 function openGigoraAuth() {
   document.getElementById('auth-modal').style.display = 'flex';
+  switchAuth('login');
+}
+
+function switchAuth(mode) {
+  currentAuthMode = mode;
+
+  const isRegister = mode === 'register';
+
+  document.getElementById('auth-title').textContent =
+    isRegister ? 'Create Your Account' : 'Welcome to Gigora';
+
+  document.getElementById('auth-name').style.display =
+    isRegister ? 'block' : 'none';
+
+  document.getElementById('auth-action').textContent =
+    isRegister ? 'Create Account' : 'Sign In';
+
+  document.getElementById('auth-action').onclick =
+    isRegister ? gigoraRegister : gigoraLogin;
+
+  document.getElementById('login-tab').classList.toggle('active', !isRegister);
+  document.getElementById('register-tab').classList.toggle('active', isRegister);
+
+  document.getElementById('auth-message').textContent = '';
 }
 
 async function gigoraRegister() {
@@ -287,11 +464,11 @@ async function gigoraRegister() {
   const message = document.getElementById('auth-message');
 
   if (!name || !email || password.length < 8) {
-    message.textContent = 'Enter your name, email and a password of at least 8 characters.';
+    message.textContent = 'Enter your name, email and password (8+ characters).';
     return;
   }
 
-  const { data, error } = await supabaseClient.auth.signUp({
+  const { error } = await supabaseClient.auth.signUp({
     email,
     password,
     options: {
@@ -299,10 +476,31 @@ async function gigoraRegister() {
     }
   });
 
-  message.textContent = error ? error.message : 'Registration successful! Check your email to confirm your account.';
+  message.textContent = error
+    ? error.message
+    : 'Registration successful! Check your email to confirm your account.';
 }
 
 async function gigoraLogin() {
+  const email = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  const message = document.getElementById('auth-message');
+
+  if (!email || !password) {
+    message.textContent = 'Please enter your email and password.';
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  message.textContent = error
+    ? error.message
+    : 'Login successful! Welcome to Gigora.';
+}
+ {
   const email = document.getElementById('auth-email').value.trim();
   const password = document.getElementById('auth-password').value;
   const message = document.getElementById('auth-message');
