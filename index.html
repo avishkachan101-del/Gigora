@@ -248,5 +248,20 @@ document.getElementById('searchInput').addEventListener('keydown',event=>{
 });
 </script>
 
+<!-- Supabase Connection -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "oarywsmbbqawjhicmszt";
+const SUPABASE_KEY = "sb_publishable_iX0eqo0JUGrSBhrOUnDzhA_UZPw5MCP";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+console.log("Gigora Supabase Connected!");
+</script>
+
 </body>
 </html>
