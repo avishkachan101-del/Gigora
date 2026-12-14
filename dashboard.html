@@ -74,14 +74,43 @@ footer{text-align:center;padding:30px;color:#888}
 
 <footer>© 2026 Gigora. All rights reserved.</footer>
 
-<script>
-function logout(){
-  if(window.supabase){
-    alert("Please connect your Supabase logout function.");
-  }
-  window.location.href="index.html";
-}
-</script>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://oarywsmbbqawjhicmszt.supabase.co";
+const SUPABASE_KEY = "sb_publishable_iX0eqo0JUGrSBhrOUnDzhA_UZPw5MCP";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function checkLogin() {
+  const { data, error } = await supabaseClient.auth.getUser();
+
+  if (error || !data.user) {
+    window.location.href = "index.html";
+    return;
+  }
+
+  document.querySelector(".welcome h1").textContent =
+    "Welcome to Gigora, " +
+    (data.user.user_metadata.full_name || data.user.email) + "!";
+}
+
+async function logout() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  window.location.href = "index.html";
+}
+
+checkLogin();
+</script>
 </body>
 </html>
