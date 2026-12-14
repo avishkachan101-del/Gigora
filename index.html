@@ -262,6 +262,54 @@ const supabaseClient = window.supabase.createClient(
 
 console.log("Gigora Supabase Connected!");
 </script>
+<div id="auth-modal" style="display:none; position:fixed; inset:0; background:#0009; z-index:9999; justify-content:center; align-items:center;">
+  <div style="background:white; padding:30px; border-radius:15px; width:90%; max-width:400px;">
+    <h2 id="auth-title">Create Account</h2>
+    <input id="auth-name" placeholder="Full Name" style="width:100%;padding:12px;margin:8px 0;">
+    <input id="auth-email" type="email" placeholder="Email" style="width:100%;padding:12px;margin:8px 0;">
+    <input id="auth-password" type="password" placeholder="Password" style="width:100%;padding:12px;margin:8px 0;">
+    <button onclick="gigoraRegister()" style="width:100%;padding:12px;background:#6c3bea;color:white;border:0;border-radius:8px;">Register</button>
+    <button onclick="gigoraLogin()" style="width:100%;padding:12px;margin-top:8px;">Login</button>
+    <button onclick="document.getElementById('auth-modal').style.display='none'" style="width:100%;padding:8px;margin-top:8px;">Close</button>
+    <p id="auth-message"></p>
+  </div>
+</div>
 
+<script>
+function openGigoraAuth() {
+  document.getElementById('auth-modal').style.display = 'flex';
+}
+
+async function gigoraRegister() {
+  const name = document.getElementById('auth-name').value.trim();
+  const email = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  const message = document.getElementById('auth-message');
+
+  if (!name || !email || password.length < 8) {
+    message.textContent = 'Enter your name, email and a password of at least 8 characters.';
+    return;
+  }
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password,
+    options: {
+      data: { full_name: name, username: email.split('@')[0] }
+    }
+  });
+
+  message.textContent = error ? error.message : 'Registration successful! Check your email to confirm your account.';
+}
+
+async function gigoraLogin() {
+  const email = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  const message = document.getElementById('auth-message');
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  message.textContent = error ? error.message : 'Login successful! Welcome to Gigora.';
+}
+</script>
 </body>
 </html>
