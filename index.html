@@ -496,9 +496,12 @@ async function gigoraLogin() {
     password
   });
 
-  message.textContent = error
-    ? error.message
-    : 'Login successful! Welcome to Gigora.';
+  if (error) {
+  message.textContent = error.message;
+} else {
+  message.textContent = 'Login successful! Welcome to Gigora.';
+  window.location.href = 'dashboard.html';
+}
 }
  {
   const email = document.getElementById('auth-email').value.trim();
