@@ -1,1 +1,362 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create a Gig | Gigora</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ font-family:Arial,sans-serif;
+ background:#f5f6fa;
+ color:#222;
+}
+
+header{
+ background:white;
+ padding:18px 7%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ border-bottom:1px solid #eee;
+}
+
+.logo{
+ font-size:28px;
+ font-weight:bold;
+ color:#16a085;
+}
+
+header a{
+ text-decoration:none;
+ color:#333;
+}
+
+.container{
+ max-width:850px;
+ margin:35px auto;
+ padding:20px;
+}
+
+h1{margin-bottom:10px}
+.subtitle{color:#777;margin-bottom:25px}
+
+.form{
+ background:white;
+ padding:30px;
+ border-radius:14px;
+ box-shadow:0 3px 15px #00000008;
+}
+
+.group{margin-bottom:22px}
+
+label{
+ display:block;
+ font-weight:bold;
+ margin-bottom:9px;
+}
+
+input,select,textarea{
+ width:100%;
+ padding:13px;
+ border:1px solid #ddd;
+ border-radius:7px;
+ font-size:15px;
+ outline:none;
+}
+
+input:focus,select:focus,textarea:focus{
+ border-color:#16a085;
+}
+
+textarea{
+ min-height:140px;
+ resize:vertical;
+}
+
+.upload-box{
+ border:2px dashed #16a085;
+ border-radius:10px;
+ padding:25px;
+ text-align:center;
+ background:#f8fffd;
+}
+
+.upload-box p{
+ color:#777;
+ margin:10px 0;
+}
+
+.upload-box input{
+ border:0;
+}
+
+#preview{
+ display:none;
+ width:100%;
+ max-height:300px;
+ object-fit:contain;
+ margin-top:15px;
+ border-radius:10px;
+}
+
+.btn{
+ background:#16a085;
+ color:white;
+ border:0;
+ padding:14px 24px;
+ border-radius:7px;
+ cursor:pointer;
+ font-size:16px;
+ font-weight:bold;
+}
+
+.btn:hover{background:#12806b}
+
+.btn:disabled{
+ opacity:.6;
+ cursor:not-allowed;
+}
+
+#status{
+ margin-top:18px;
+ padding:12px;
+ border-radius:7px;
+ display:none;
+ overflow-wrap:anywhere;
+}
+
+footer{
+ text-align:center;
+ padding:30px;
+ color:#888;
+}
+
+@media(max-width:600px){
+ .form{padding:20px}
+ header{padding:15px 5%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">Gigora.</div>
+ <a href="dashboard.html">← Dashboard</a>
+</header>
+
+<div class="container">
+
+<h1>Create a New Gig</h1>
+<p class="subtitle">Showcase your skills and start earning on Gigora.</p>
+
+<div class="form">
+
+<form id="gigForm">
+
+<div class="group">
+<label>Gig Title</label>
+<input id="title" type="text"
+placeholder="I will design a professional logo"
+required>
+</div>
+
+<div class="group">
+<label>Category</label>
+<select id="category" required>
+<option value="">Select Category</option>
+<option>Graphics & Design</option>
+<option>Digital Marketing</option>
+<option>Writing & Translation</option>
+<option>Video & Animation</option>
+<option>Programming & Tech</option>
+<option>Music & Audio</option>
+<option>Business</option>
+</select>
+</div>
+
+<div class="group">
+<label>Description</label>
+<textarea id="description"
+placeholder="Describe your service..."
+required></textarea>
+</div>
+
+<div class="group">
+<label>Price (USD)</label>
+<input id="price" type="number"
+min="1" step="0.01"
+placeholder="10" required>
+</div>
+
+<div class="group">
+<label>Gig Image</label>
+
+<div class="upload-box">
+ <strong>Upload Your Gig Image</strong>
+ <p>Choose an image (JPG, PNG, WEBP)</p>
+ <input id="image" type="file"
+ accept="image/jpeg,image/png,image/webp"
+ required>
+ <img id="preview" alt="Gig image preview">
+</div>
+</div>
+
+<button type="button" class="btn"
+id="uploadBtn">
+Upload Image
+</button>
+
+<div id="status"></div>
+
+</form>
+</div>
+</div>
+
+<footer>© 2026 Gigora. All rights reserved.</footer>
+
+<script>
+const SUPABASE_URL =
+"https://oarywsmbbqawjhicmszt.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_iX0eqo0JUGrSBhrOUnDzhA_UZPw5MCP";
+
+const client = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+const imageInput = document.getElementById("image");
+const preview = document.getElementById("preview");
+const uploadBtn = document.getElementById("uploadBtn");
+const statusBox = document.getElementById("status");
+
+let uploadedImageUrl = null;
+
+function showStatus(message, success){
+ statusBox.style.display = "block";
+ statusBox.style.background = success ? "#e8fff4" : "#fff0f0";
+ statusBox.style.color = success ? "#087443" : "#b42318";
+ statusBox.textContent = message;
+}
+
+async function checkLogin(){
+ const {data,error} = await client.auth.getUser();
+
+ if(error || !data.user){
+  alert("Please login first.");
+  window.location.href = "index.html";
+  return null;
+ }
+
+ return data.user;
+}
+
+checkLogin();
+
+imageInput.addEventListener("change",function(){
+
+ const file = this.files[0];
+
+ uploadedImageUrl = null;
+
+ if(!file){
+  preview.style.display = "none";
+  return;
+ }
+
+ const allowed = [
+  "image/jpeg",
+  "image/png",
+  "image/webp"
+ ];
+
+ if(!allowed.includes(file.type)){
+  showStatus("Please select JPG, PNG or WEBP image.",false);
+  this.value = "";
+  preview.style.display = "none";
+  return;
+ }
+
+ if(file.size > 5 * 1024 * 1024){
+  showStatus("Image must be smaller than 5MB.",false);
+  this.value = "";
+  preview.style.display = "none";
+  return;
+ }
+
+ preview.src = URL.createObjectURL(file);
+ preview.style.display = "block";
+
+ showStatus("Image selected successfully. Now upload it.",true);
+});
+
+uploadBtn.addEventListener("click",async function(){
+
+ const file = imageInput.files[0];
+
+ if(!file){
+  showStatus("Please select an image first.",false);
+  return;
+ }
+
+ uploadBtn.disabled = true;
+ uploadBtn.textContent = "Uploading...";
+
+ try{
+
+  const user = await checkLogin();
+
+  if(!user) return;
+
+  const extension = file.name.split(".").pop().toLowerCase();
+
+  const filePath =
+   user.id + "/" + crypto.randomUUID() + "." + extension;
+
+  const {data,error} = await client.storage
+   .from("gig-images")
+   .upload(filePath,file,{
+    cacheControl:"3600",
+    upsert:false
+   });
+
+  if(error) throw error;
+
+  const {data:publicData} = client.storage
+   .from("gig-images")
+   .getPublicUrl(data.path);
+
+  uploadedImageUrl = publicData.publicUrl;
+
+  preview.src = uploadedImageUrl;
+
+  showStatus(
+   "SUCCESS! Image uploaded to Supabase Storage and displayed successfully.",
+   true
+  );
+
+  uploadBtn.textContent = "Image Uploaded ✓";
+
+ }catch(error){
+
+  showStatus("UPLOAD ERROR: " + error.message,false);
+
+  uploadBtn.textContent = "Upload Image";
+
+ }finally{
+  uploadBtn.disabled = false;
+ }
+});
+</script>
+
+</body>
+</html>
+
