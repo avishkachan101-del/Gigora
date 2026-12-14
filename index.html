@@ -500,16 +500,8 @@ async function gigoraLogin() {
   message.textContent = error.message;
 } else {
   message.textContent = 'Login successful! Welcome to Gigora.';
-  window.location.href = 'dashboard.html';
-}
-}
- {
-  const email = document.getElementById('auth-email').value.trim();
-  const password = document.getElementById('auth-password').value;
-  const message = document.getElementById('auth-message');
-
-  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-  message.textContent = error ? error.message : 'Login successful! Welcome to Gigora.';
+   window.location.href = 'dashboard.html';
+  }
 }
 </script>
 </body>
