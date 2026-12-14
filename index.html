@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gigora - Your Skills, Your World</title>
+<meta name="description" content="Discover talented freelancers and professional services worldwide on Gigora.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--purple:#7255df;--dark:#201a35;--light:#f8f7fc}
+body{font-family:Arial,Helvetica,sans-serif;color:var(--dark);background:white}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;font-family:inherit}
+nav{height:78px;display:flex;align-items:center;justify-content:space-between;padding:0 7%;border-bottom:1px solid #eee}
+.logo{font-size:30px;font-weight:900;color:var(--purple);letter-spacing:-1.5px}
+.logo span{color:#28223c}
+.navlinks{display:flex;align-items:center;gap:27px;font-size:14px;font-weight:600}
+.navlinks a:hover{color:var(--purple)}
+.btn{padding:12px 22px;border-radius:8px;font-weight:700;border:1px solid var(--purple);background:var(--purple);color:white}
+.btn:hover{background:#5d40c7}
+.btn-outline{background:white;color:var(--purple)}
+.hero{padding:85px 7% 75px;background:linear-gradient(120deg,#f4f0ff,#fbfaff 60%,#eeeaff);text-align:center}
+.hero h1{font-size:clamp(36px,5vw,58px);line-height:1.13;max-width:850px;margin:auto;font-weight:800;letter-spacing:-2px}
+.hero h1 span{color:var(--purple)}
+.hero p{font-size:17px;color:#716c80;margin:22px auto 30px;max-width:600px;line-height:1.7}
+.search{max-width:690px;margin:auto;display:flex;background:white;padding:7px;border-radius:10px;box-shadow:0 8px 30px #30205c18}
+.search input{flex:1;min-width:0;border:0;outline:0;padding:14px;font-size:15px}
+.search button{border:0;border-radius:7px;background:var(--purple);color:white;padding:0 28px;font-size:15px;font-weight:bold}
+.trust{margin-top:25px;color:#817b91;font-size:13px}
+.trust strong{color:#514a64}
+section{padding:65px 7%}
+.section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:15px}
+.section-heading h2{font-size:27px;letter-spacing:-.7px}
+.section-heading a{color:var(--purple);font-weight:bold;font-size:14px}
+.categories{display:grid;grid-template-columns:repeat(6,1fr);gap:15px}
+.category{padding:24px 10px;border:1px solid #eee;border-radius:12px;text-align:center;transition:.2s}
+.category:hover{border-color:var(--purple);transform:translateY(-4px);box-shadow:0 8px 20px #30205c0d}
+.category .emoji{font-size:32px;margin-bottom:13px}
+.category h3{font-size:14px}
+.category p{font-size:12px;color:#888;margin-top:7px}
+.services{background:#faf9fd}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.card{border:1px solid #eceaf1;border-radius:12px;overflow:hidden;background:white;transition:.2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 25px #30205c12}
+.card-image{height:175px;display:flex;align-items:center;justify-content:center;font-size:65px}
+.img1{background:#eee8ff}.img2{background:#e6f4f1}.img3{background:#fff0e7}.img4{background:#eaf0ff}
+.card-content{padding:17px}
+.seller{font-size:12px;color:#777;margin-bottom:12px}
+.card h3{font-size:15px;line-height:1.5;min-height:45px}
+.rating{margin-top:12px;font-size:13px;color:#a46b16}
+.price{border-top:1px solid #eee;margin-top:15px;padding-top:13px;display:flex;justify-content:space-between;font-weight:bold;font-size:14px}
+.price span{color:var(--purple)}
+.cta{background:linear-gradient(120deg,#382477,#7554dc);color:white;text-align:center;border-radius:18px;padding:55px 25px}
+.cta h2{font-size:32px;margin-bottom:15px}
+.cta p{color:#e5ddff;margin-bottom:25px;line-height:1.6}
+.cta .btn{background:white;color:#6244c5;border-color:white}
+footer{background:#211b32;color:#ddd;padding:40px 7% 25px}
+.footer-top{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
+footer .logo span{color:white}
+footer p{font-size:13px;color:#aaa;margin-top:13px;line-height:1.7}
+footer h4{margin-bottom:14px;color:white}
+footer a{display:block;font-size:13px;color:#aaa;margin:10px 0}
+footer a:hover{color:white}
+.copyright{border-top:1px solid #42394f;margin-top:30px;padding-top:20px;text-align:center;font-size:12px;color:#aaa}
+.empty{text-align:center;color:#888;padding:30px;display:none;grid-column:1/-1}
+@media(max-width:900px){
+.categories{grid-template-columns:repeat(3,1fr)}
+.cards{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+nav{padding:0 5%;height:68px}
+.navlinks{gap:12px;font-size:12px}
+.navlinks .optional{display:none}
+.logo{font-size:25px}
+.navlinks .btn{padding:9px 12px}
+.hero{padding:65px 5%}
+.hero h1{letter-spacing:-1px}
+.search button{padding:0 15px}
+section{padding:45px 5%}
+.section-heading h2{font-size:22px}
+.categories{grid-template-columns:repeat(2,1fr)}
+.cards{grid-template-columns:1fr}
+.card-image{height:190px}
+.cta h2{font-size:25px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#">Gig<span>ora</span></a>
+  <div class="navlinks">
+    <a class="optional" href="#categories">Explore</a>
+    <a class="optional" href="#services">Services</a>
+    <a href="#join">Become a Seller</a>
+    <a href="#" onclick="showMessage('Login feature coming soon!');return false">Sign in</a>
+    <a class="btn" href="#" onclick="showMessage('Registration feature coming soon!');return false">Join</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <h1>Find the right talent.<br><span>Make great things happen.</span></h1>
+  <p>Discover amazing freelancers and professional services from talented people around the world.</p>
+  <div class="search">
+    <input id="searchInput" type="text" placeholder="Try 'Logo Design', 'Video Editing'...">
+    <button onclick="searchServices()">Search</button>
+  </div>
+  <div class="trust">Popular: <strong>Logo Design · Website Development · Video Editing</strong></div>
+</header>
+
+<section id="categories">
+  <div class="section-heading">
+    <h2>Explore Categories</h2>
+    <a href="#services">Explore all →</a>
+  </div>
+  <div class="categories">
+    <a class="category" href="#services" onclick="filterServices('design')"><div class="emoji">🎨</div><h3>Graphics & Design</h3><p>Creative services</p></a>
+    <a class="category" href="#services" onclick="filterServices('programming')"><div class="emoji">💻</div><h3>Programming</h3><p>Web & software</p></a>
+    <a class="category" href="#services" onclick="filterServices('writing')"><div class="emoji">✍️</div><h3>Writing</h3><p>Words that work</p></a>
+    <a class="category" href="#services" onclick="filterServices('video')"><div class="emoji">🎬</div><h3>Video & Animation</h3><p>Visual storytelling</p></a>
+    <a class="category" href="#services" onclick="filterServices('marketing')"><div class="emoji">📈</div><h3>Digital Marketing</h3><p>Grow your brand</p></a>
+    <a class="category" href="#services" onclick="filterServices('music')"><div class="emoji">🎵</div><h3>Music & Audio</h3><p>Sound services</p></a>
+  </div>
+</section>
+
+<section class="services" id="services">
+  <div class="section-heading">
+    <h2>Popular Services</h2>
+    <a href="#" onclick="showAll();return false">View all →</a>
+  </div>
+  <div class="cards" id="serviceCards">
+
+    <article class="card" data-category="design" data-search="professional logo design graphics brand">
+      <div class="card-image img1">🎨</div>
+      <div class="card-content">
+        <div class="seller">👤 Gigora Creative</div>
+        <h3>I will design a professional and modern logo for your brand</h3>
+        <div class="rating">★★★★★ <b>New</b></div>
+        <div class="price">Starting at <span>$15</span></div>
+      </div>
+    </article>
+
+    <article class="card" data-category="programming" data-search="website development programming wordpress">
+      <div class="card-image img2">💻</div>
+      <div class="card-content">
+        <div class="seller">👤 Web Studio</div>
+        <h3>I will create a modern responsive business website</h3>
+        <div class="rating">★★★★★ <b>New</b></div>
+        <div class="price">Starting at <span>$50</span></div>
+      </div>
+    </article>
+
+    <article class="card" data-category="video" data-search="video editing animation youtube">
+      <div class="card-image img3">🎬</div>
+      <div class="card-content">
+        <div class="seller">👤 Video Pro</div>
+        <h3>I will professionally edit your YouTube videos</h3>
+        <div class="rating">★★★★★ <b>New</b></div>
+        <div class="price">Starting at <span>$20</span></div>
+      </div>
+    </article>
+
+    <article class="card" data-category="writing" data-search="content writing article blog">
+      <div class="card-image img4">✍️</div>
+      <div class="card-content">
+        <div class="seller">👤 Word Master</div>
+        <h3>I will write engaging SEO friendly content for you</h3>
+        <div class="rating">★★★★★ <b>New</b></div>
+        <div class="price">Starting at <span>$10</span></div>
+      </div>
+    </article>
+
+    <p class="empty" id="emptyMessage">No services found. Try another search.</p>
+  </div>
+</section>
+
+<section id="join">
+  <div class="cta">
+    <h2>Have a skill? Start earning today.</h2>
+    <p>Join Gigora and connect with clients from all around the world.<br>Your next opportunity starts here.</p>
+    <button class="btn" onclick="showMessage('Seller registration coming soon!')">Become a Seller →</button>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-top">
+    <div>
+      <a class="logo" href="#">Gig<span>ora</span></a>
+      <p>Your Skills. Your World. Your Opportunity.<br>Connecting talent with opportunity worldwide.</p>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <a href="#categories">Categories</a>
+      <a href="#services">Popular Services</a>
+    </div>
+    <div>
+      <h4>For Freelancers</h4>
+      <a href="#join">Become a Seller</a>
+      <a href="#" onclick="showMessage('Seller help coming soon!');return false">Help Center</a>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <a href="#" onclick="showMessage('About Gigora coming soon!');return false">About Us</a>
+      <a href="#" onclick="showMessage('Contact page coming soon!');return false">Contact</a>
+    </div>
+  </div>
+  <div class="copyright">© 2026 Gigora. All rights reserved.</div>
+</footer>
+
+<script>
+function showMessage(message){
+  alert(message);
+}
+
+function searchServices(){
+  const query=document.getElementById('searchInput').value.toLowerCase().trim();
+  const cards=document.querySelectorAll('.card');
+  let count=0;
+
+  cards.forEach(card=>{
+    const text=(card.innerText+' '+card.dataset.search).toLowerCase();
+    const match=!query||text.includes(query);
+    card.style.display=match?'block':'none';
+    if(match)count++;
+  });
+
+  document.getElementById('emptyMessage').style.display=count?'none':'block';
+  document.getElementById('services').scrollIntoView({behavior:'smooth'});
+}
+
+function filterServices(category){
+  document.querySelectorAll('.card').forEach(card=>{
+    card.style.display=card.dataset.category===category?'block':'none';
+  });
+  document.getElementById('emptyMessage').style.display='none';
+}
+
+function showAll(){
+  document.querySelectorAll('.card').forEach(card=>{
+    card.style.display='block';
+  });
+  document.getElementById('emptyMessage').style.display='none';
+}
+
+document.getElementById('searchInput').addEventListener('keydown',event=>{
+  if(event.key==='Enter')searchServices();
+});
+</script>
+
+</body>
+</html>
