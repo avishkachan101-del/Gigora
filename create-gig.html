@@ -188,12 +188,28 @@ placeholder="Describe your service..."
 required></textarea>
 </div>
 
+
 <div class="group">
-<label>Price (USD)</label>
-<input id="price" type="number"
+<label>Basic Package Price (USD)</label>
+<input id="basic_price" type="number"
 min="1" step="0.01"
 placeholder="10" required>
 </div>
+
+<div class="group">
+<label>Standard Package Price (USD)</label>
+<input id="standard_price" type="number"
+min="1" step="0.01"
+placeholder="25" required>
+</div>
+
+<div class="group">
+<label>Premium Package Price (USD)</label>
+<input id="premium_price" type="number"
+min="1" step="0.01"
+placeholder="50" required>
+</div>
+
 
 <div class="group">
 <label>Gig Image</label>
@@ -382,8 +398,13 @@ gigForm.addEventListener("submit", async function(e) {
    title: document.getElementById("title").value.trim(),
    category: document.getElementById("category").value,
    description: document.getElementById("description").value.trim(),
-   basic_price: Number(document.getElementById("price").value),
-   image_url: uploadedImageUrl
+  basic_price: Number(document.getElementById("basic_price").value),
+
+standard_price: Number(document.getElementById("standard_price").value),
+
+premium_price: Number(document.getElementById("premium_price").value),
+
+image_url: uploadedImageUrl
   };
 
   const { data, error } = await client
