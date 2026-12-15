@@ -247,16 +247,17 @@ section{padding:45px 5%}
     <h2>Popular Services</h2>
     <a href="#" onclick="showAll();return false">View all →</a>
   </div>
-  <div class="cards" id="serviceCards">
+ <div class="cards" id="serviceCards">
 
-    <article class="card" data-category="design" data-search="professional logo design graphics brand">
-      <div class="card-image img1">🎨</div>
-      <div class="card-content">
-        <div class="seller">👤 Gigora Creative</div>
-        <h3>I will design a professional and modern logo for your brand</h3>
-        <div class="rating">★★★★★ <b>New</b></div>
-        <div class="price">Starting at <span>$15</span></div>
-      </div>
+  <p id="loadingGigs" style="grid-column:1/-1;text-align:center;padding:30px;color:#777">
+    Loading latest gigs...
+  </p>
+
+  <p class="empty" id="emptyMessage">
+    No services found. Try another search.
+  </p>
+
+</div>
     </article>
 
     <article class="card" data-category="programming" data-search="website development programming wordpress">
@@ -379,8 +380,109 @@ const supabaseClient = window.supabase.createClient(
 );
 
 console.log("Gigora Supabase Connected!");
+  // LOAD PUBLISHED GIGS FROM SUPABASE
+
+async function loadGigs() {
+
+  const cards = document.getElementById('serviceCards');
+  const loading = document.getElementById('loadingGigs');
+  const empty = document.getElementById('emptyMessage');
+
+  try {
+
+    const { data: gigs, error } = await supabaseClient
+      .from('gigs')
+      .select('id,title,category,description,search_tags,basic_price,delivery_time,image_url,created_at,user_id')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    loading.style.display = 'none';
+
+    cards.querySelectorAll('.card').forEach(card => card.remove());
+
+    if (!gigs || gigs.length === 0) {
+      empty.style.display = 'block';
+      return;
+    }
+
+    empty.style.display = 'none';
+
+    gigs.forEach(gig => {
+
+      const card = document.createElement('article');
+
+      card.className = 'card';
+
+      card.dataset.category = (gig.category || '').toLowerCase();
+
+      card.dataset.search = [
+        gig.title,
+        gig.category,
+        gig.description,
+        gig.search_tags
+      ].join(' ').toLowerCase();
+
+      const image = gig.image_url
+        ? `<img src="${escapeGigText(gig.image_url)}"
+             alt="${escapeGigText(gig.title)}"
+             style="width:100%;height:100%;object-fit:cover">`
+        : '🎨';
+
+      card.innerHTML = `
+        <div class="card-image img1">
+          ${image}
+        </div>
+
+        <div class="card-content">
+
+          <div class="seller">
+            👤 Gigora Seller
+          </div>
+
+          <h3>${escapeGigText(gig.title)}</h3>
+
+          <div class="rating">
+            ★★★★★ <b>New</b>
+          </div>
+
+          <div class="price">
+            Starting at
+            <span>$${escapeGigText(gig.basic_price)}</span>
+          </div>
+
+        </div>
+      `;
+
+      cards.insertBefore(card, empty);
+
+    });
+
+    console.log('Gigora Gigs Loaded:', gigs.length);
+
+  } catch (error) {
+
+    loading.textContent = 'Error loading gigs: ' + error.message;
+
+    console.error('Gig Loading Error:', error);
+
+  }
+}
+
+function escapeGigText(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+// Load gigs when homepage opens
+loadGigs();
 </script>
-<div id="auth-modal"
+
 <div id="auth-modal" style="display:none; position:fixed; inset:0; background:#0009; z-index:9999; justify-content:center; align-items:center;">
   <div class="auth-container">
 
