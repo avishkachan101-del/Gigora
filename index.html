@@ -777,7 +777,27 @@ function switchAuth(mode) {
 }
 
 async function gigoraGoogleLogin() {
-alert("Google Login button clicked!");
+async function gigoraGoogleLogin() {
+  const message = document.getElementById('auth-message');
+
+  message.textContent = "Connecting to Google...";
+
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin + '/Gigora/dashboard.html'
+      }
+    });
+
+    if (error) {
+      message.textContent = error.message;
+    }
+
+  } catch (err) {
+    message.textContent = err.message;
+  }
+}
   const { error } = await supabaseClient.auth.signInWithOAuth({
     provider: 'google',
     options: {
