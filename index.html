@@ -776,6 +776,21 @@ function switchAuth(mode) {
   document.getElementById('auth-message').textContent = '';
 }
 
+async function gigoraGoogleLogin() {
+
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: window.location.origin + '/dashboard.html'
+    }
+  });
+
+  if (error) {
+    document.getElementById('auth-message').textContent =
+      error.message;
+  }
+}
+
 async function gigoraRegister() {
   const name = document.getElementById('auth-name').value.trim();
   const email = document.getElementById('auth-email').value.trim();
