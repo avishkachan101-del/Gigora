@@ -84,123 +84,298 @@ section{padding:45px 5%}
 .card-image{height:190px}
 .cta h2{font-size:25px}
 }
+
 /* GIGORA PREMIUM AUTH DESIGN */
+
 #auth-modal {
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
   padding: 20px;
+  background: rgba(18, 10, 40, 0.72) !important;
 }
 
 .auth-container {
   width: 100%;
-  max-width: 950px;
-  min-height: 560px;
-  background: white;
-  border-radius: 22px;
+  max-width: 1120px;
+  min-height: 650px;
+  background: #fff;
+  border-radius: 24px;
   overflow: hidden;
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  box-shadow: 0 25px 80px #0004;
+  grid-template-columns: 43% 57%;
+  box-shadow: 0 30px 100px rgba(0,0,0,.35);
+  animation: authAppear .35s ease;
 }
 
+@keyframes authAppear {
+  from { opacity: 0; transform: translateY(20px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* LEFT PANEL */
+
 .auth-visual {
+  position: relative;
+  overflow: hidden;
   background:
-    linear-gradient(135deg,#28164bb0,#7255df55),
+    linear-gradient(145deg,rgba(27,12,64,.96),rgba(91,34,170,.83)),
     url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=1200');
   background-size: cover;
   background-position: center;
   color: white;
-  padding: 45px;
+  padding: 42px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
 
+.auth-visual::after {
+  content: "";
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: rgba(153,65,255,.22);
+  right: -130px;
+  bottom: -100px;
+}
+
+.auth-visual .logo {
+  color: white !important;
+  font-size: 39px;
+  font-weight: 900;
+  position: relative;
+  z-index: 1;
+}
+
 .auth-visual h1 {
-  font-size: 38px;
-  line-height: 1.2;
-  margin-top: 50px;
+  font-size: clamp(34px,3.5vw,48px);
+  line-height: 1.15;
+  letter-spacing: -1.5px;
+  margin-top: 35px;
+  position: relative;
+  z-index: 1;
+}
+
+.auth-visual h1 br + span {
+  color: #c18aff;
 }
 
 .auth-visual p {
   font-size: 16px;
   line-height: 1.7;
-  margin-top: 18px;
+  margin-top: 20px;
+  color: #eee5ff;
+  position: relative;
+  z-index: 1;
 }
 
+.auth-visual > p:last-child {
+  font-size: 12px;
+  color: #d2c3f4;
+}
+
+/* RIGHT PANEL */
+
 .auth-form {
-  padding: 45px 35px;
+  padding: 45px 50px;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  background: linear-gradient(145deg,#fff,#faf8ff);
 }
+
+.auth-form h2 {
+  font-size: 27px;
+  font-weight: 800;
+  color: #20143f;
+  letter-spacing: -.7px;
+}
+
+.auth-form > p {
+  line-height: 1.6;
+}
+
+/* LOGIN / REGISTER TABS */
 
 .auth-tabs {
   display: flex;
-  gap: 25px;
-  border-bottom: 1px solid #eee;
+  gap: 0;
+  padding: 5px;
+  background: #eee8fb;
+  border-radius: 13px;
   margin: 25px 0;
 }
 
 .auth-tabs button {
-  background: none;
+  flex: 1;
   border: none;
-  padding: 12px 0;
-  font-size: 16px;
-  color: #888;
+  border-radius: 10px;
+  background: transparent;
+  padding: 15px 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #51446f;
+  transition: .25s;
 }
 
 .auth-tabs button.active {
-  color: #7255df;
-  border-bottom: 3px solid #7255df;
-  font-weight: bold;
+  background: linear-gradient(110deg,#6b00d7,#9419ed);
+  color: white;
+  box-shadow: 0 5px 15px #7510d544;
 }
+
+/* GOOGLE LOGIN */
+
+.google-login {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #ded8ed;
+  background: white;
+  border-radius: 11px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 13px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #252039;
+  transition: .2s;
+}
+
+.google-login:hover {
+  border-color: #8251dd;
+  background: #faf7ff;
+  transform: translateY(-2px);
+}
+
+.google-icon {
+  font-size: 23px;
+  font-weight: 900;
+  color: #4285f4;
+}
+
+/* DIVIDER */
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 24px 0;
+  color: #88819b;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e5dfef;
+}
+
+/* INPUT FIELDS */
 
 .auth-form input {
   width: 100%;
-  padding: 14px;
+  padding: 16px;
   margin: 9px 0;
-  border: 1px solid #ddd;
-  border-radius: 9px;
-  outline-color: #7255df;
+  border: 1px solid #dcd6e9;
+  border-radius: 11px;
+  background: white;
+  font-size: 15px;
+  color: #28213c;
+  outline: none;
+  transition: .2s;
 }
+
+.auth-form input:focus {
+  border-color: #8050df;
+  box-shadow: 0 0 0 4px #8050df18;
+}
+
+.auth-form input::placeholder {
+  color: #9992aa;
+}
+
+/* MAIN BUTTON */
 
 .auth-submit {
   width: 100%;
-  padding: 15px;
-  margin-top: 15px;
+  padding: 17px;
+  margin-top: 17px;
   border: none;
-  border-radius: 9px;
-  background: #7255df;
+  border-radius: 11px;
+  background: linear-gradient(110deg,#6900d5,#9416ee);
   color: white;
-  font-size: 16px;
-  font-weight: bold;
+  font-size: 17px;
+  font-weight: 800;
+  box-shadow: 0 7px 20px #7411d533;
+  transition: .25s;
 }
 
 .auth-submit:hover {
-  background: #5d40c7;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px #7411d550;
 }
 
-@media(max-width:650px) {
+/* MOBILE RESPONSIVE */
+
+@media(max-width:750px) {
+  #auth-modal {
+    padding: 12px;
+  }
+
   .auth-container {
+    max-width: 480px;
     grid-template-columns: 1fr;
-    max-height: 90vh;
+    min-height: auto;
+    max-height: 94vh;
     overflow-y: auto;
+    border-radius: 18px;
   }
 
   .auth-visual {
     min-height: 190px;
-    padding: 25px;
+    padding: 23px;
+  }
+
+  .auth-visual .logo {
+    font-size: 29px;
   }
 
   .auth-visual h1 {
     font-size: 27px;
-    margin-top: 20px;
+    margin-top: 15px;
+  }
+
+  .auth-visual p {
+    font-size: 13px;
+    margin-top: 10px;
   }
 
   .auth-form {
-    padding: 25px;
+    padding: 25px 23px;
+  }
+
+  .auth-form h2 {
+    font-size: 22px;
   }
 }
+
+@media(max-width:380px) {
+  .auth-form {
+    padding: 20px 15px;
+  }
+
+  .auth-tabs button {
+    font-size: 13px;
+    padding: 13px 5px;
+  }
+}
+
 
 </style>
 </head>
@@ -491,16 +666,46 @@ loadGigs();
 <div id="auth-modal" style="display:none; position:fixed; inset:0; background:#0009; z-index:9999; justify-content:center; align-items:center;">
   <div class="auth-container">
 
-    <div class="auth-visual">
-      <div class="logo" style="color:white">Gigora</div>
-      <div>
-        <h1>Your Skills.<br>Your World.</h1>
-        <p>Connect with amazing clients and talented freelancers from around the world.</p>
-      </div>
-      <p>© 2026 Gigora</p>
+  
+<div class="auth-visual">
+
+  <div class="logo" style="color:white">Gigora</div>
+
+  <div class="auth-visual-content">
+
+    <div class="auth-tagline">
+      ✦ YOUR TALENT, YOUR FUTURE
     </div>
 
-    <div class="auth-form">
+    <h1>
+      Your Skills.<br>
+      Your <span>World.</span>
+    </h1>
+
+    <p>
+      Connect with amazing clients and talented freelancers
+      from around the world. Turn your skills into success.
+    </p>
+
+    <div class="auth-features">
+      <div>✓ Find amazing opportunities</div>
+      <div>✓ Work with global clients</div>
+      <div>✓ Build your dream career</div>
+    </div>
+
+    <div class="auth-illustration">
+      <div class="auth-laptop">💻</div>
+      <div class="auth-people">👨‍💻 ✨ 👩‍💻</div>
+    </div>
+
+  </div>
+
+  <p>© 2026 Gigora. All rights reserved.</p>
+
+</div>
+
+<div class="auth-form">
+
       <div style="display:flex;justify-content:space-between;align-items:center">
         <h2 id="auth-title">Welcome to Gigora</h2>
         <button onclick="document.getElementById('auth-modal').style.display='none'" style="border:0;background:none;font-size:25px">×</button>
@@ -540,12 +745,8 @@ loadGigs();
   </div>
 </div>
 
-  </div>
-</div>
-
 <script>
 let currentAuthMode = 'login';
-
 
 function openGigoraAuth() {
   document.getElementById('auth-modal').style.display = 'flex';
