@@ -508,10 +508,21 @@ loadGigs();
 
       <p style="color:#888;margin-top:10px">Sign in or create your free account.</p>
 
-      <div class="auth-tabs">
-        <button class="active" id="login-tab" onclick="switchAuth('login')">Sign In</button>
-        <button id="register-tab" onclick="switchAuth('register')">Join Gigora</button>
-      </div>
+<div class="auth-tabs">
+
+  <button class="active" id="login-tab" onclick="switchAuth('login')">Sign In</button>
+  <button id="register-tab" onclick="switchAuth('register')">Join Gigora</button>
+
+</div>
+
+<button type="button" class="google-login" onclick="gigoraGoogleLogin()">
+  <span class="google-icon">G</span>
+  Continue with Google
+</button>
+
+<div class="auth-divider">OR CONTINUE WITH EMAIL</div>
+
+      
 
       <input id="auth-name" placeholder="Full Name" style="display:none">
       <input id="auth-email" type="email" placeholder="Email Address">
