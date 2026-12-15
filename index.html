@@ -453,7 +453,12 @@ async function loadGigs() {
 
         </div>
       `;
+      card.style.cursor = 'pointer';
 
+      card.addEventListener('click', function() {
+        window.location.href =
+          'gig-details.html?id=' + encodeURIComponent(gig.id);
+      });
       cards.insertBefore(card, empty);
 
     });
