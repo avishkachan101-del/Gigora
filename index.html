@@ -786,7 +786,7 @@ async function gigoraGoogleLogin() {
     const { data, error } = await supabaseClient.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: window.location.origin + '/Gigora/dashboard.html'
+        redirectTo: 'https://avishkachan101-del.github.io/Gigora/dashboard.html'
       }
     });
 
