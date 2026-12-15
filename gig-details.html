@@ -268,25 +268,73 @@ selected.description;
 
 }
 
-function continueToOrder(){
+async function continueToOrder(){
 
-const price = currentGig[
-selectedPackage + '_price'
-];
+  if(!currentGig) return;
 
-if(price === null || price === undefined || price === ''){
-alert('This package is currently unavailable.');
-return;
+  const {data:{user},error:userError} =
+    await supabaseClient.auth.getUser();
+
+  if(userError || !user){
+    alert("Please login before placing an order.");
+    window.location.href = "index.html";
+    return;
+  }
+
+  if(user.id === currentGig.user_id){
+    alert("You cannot order your own Gig.");
+    return;
+  }
+
+  const price = currentGig[selectedPackage + '_price'];
+
+  if(price === null || price === undefined || price === ''){
+    alert("This package is unavailable.");
+    return;
+  }
+
+  const orderButton = document.querySelector('.order');
+
+  orderButton.disabled = true;
+  orderButton.textContent = "Creating Order...";
+
+  try{
+
+    const {data,error} = await supabaseClient
+      .from('orders')
+      .insert([{
+        buyer_id: user.id,
+        seller_id: currentGig.user_id,
+        gig_id: currentGig.id,
+        package_name: selectedPackage,
+        package_price: Number(price)
+      }])
+      .select()
+      .single();
+
+    if(error) throw error;
+
+    alert(
+      "SUCCESS! Your order has been placed!\n" +
+      "Package: " + selectedPackage.toUpperCase() +
+      "\nPrice: $" + price
+    );
+
+  }catch(error){
+
+    alert("ORDER ERROR: " + error.message);
+    console.error(error);
+
+  }finally{
+
+    orderButton.disabled = false;
+    orderButton.textContent = "Continue to Order";
+
+  }
+
 }
 
-alert(
-'Selected Package: ' +
-selectedPackage.toUpperCase() +
-'\nPrice: $' + price +
-'\n\nOrder system coming soon!'
-);
 
-}
 
 async function loadGigDetails(){
 
