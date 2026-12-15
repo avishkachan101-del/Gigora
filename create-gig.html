@@ -357,6 +357,57 @@ uploadBtn.addEventListener("click",async function(){
   uploadBtn.disabled = false;
  }
 });
+ 
+const gigForm = document.getElementById("gigForm");
+
+gigForm.addEventListener("submit", async function(e) {
+ e.preventDefault();
+
+ const user = await checkLogin();
+ if (!user) return;
+
+ if (!uploadedImageUrl) {
+  showStatus("Please upload your gig image first.", false);
+  return;
+ }
+
+ const publishBtn = document.getElementById("publishBtn");
+
+ publishBtn.disabled = true;
+ publishBtn.textContent = "Publishing...";
+
+ try {
+  const gigData = {
+   user_id: user.id,
+   title: document.getElementById("title").value.trim(),
+   category: document.getElementById("category").value,
+   description: document.getElementById("description").value.trim(),
+   basic_price: Number(document.getElementById("price").value),
+   image_url: uploadedImageUrl
+  };
+
+  const { data, error } = await client
+   .from("gigs")
+   .insert([gigData])
+   .select();
+
+  if (error) throw error;
+
+  showStatus("SUCCESS! Your Gig has been published!", true);
+
+  gigForm.reset();
+  uploadedImageUrl = null;
+  preview.style.display = "none";
+  publishBtn.textContent = "Publish Gig";
+
+ } catch(error) {
+  showStatus("PUBLISH ERROR: " + error.message, false);
+  publishBtn.textContent = "Publish Gig";
+ } finally {
+  publishBtn.disabled = false;
+ }
+});
+
 </script>
 
 </body>
