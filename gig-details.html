@@ -8,27 +8,165 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;color:#201a35;background:#faf9fd}
-nav{padding:20px 7%;background:white;border-bottom:1px solid #eee}
-.logo{font-size:29px;font-weight:900;color:#7255df;text-decoration:none}
+
+body{
+font-family:Arial,sans-serif;
+color:#201a35;
+background:#faf9fd
+}
+
+nav{
+padding:20px 7%;
+background:white;
+border-bottom:1px solid #eee
+}
+
+.logo{
+font-size:29px;
+font-weight:900;
+color:#7255df;
+text-decoration:none
+}
+
 .logo span{color:#28223c}
-.container{max-width:1150px;margin:40px auto;padding:0 20px}
-.back{color:#7255df;text-decoration:none;font-weight:bold}
-.layout{display:grid;grid-template-columns:1.7fr 1fr;gap:35px;margin-top:25px}
-.main-image{width:100%;height:370px;object-fit:cover;border-radius:13px;background:#eee}
-.category{color:#7255df;font-weight:bold;margin:20px 0 12px}
+
+.container{
+max-width:1150px;
+margin:40px auto;
+padding:0 20px
+}
+
+.back{
+color:#7255df;
+text-decoration:none;
+font-weight:bold
+}
+
+.layout{
+display:grid;
+grid-template-columns:1.7fr 1fr;
+gap:35px;
+margin-top:25px
+}
+
+.main-image{
+width:100%;
+height:370px;
+object-fit:cover;
+border-radius:13px;
+background:#eee
+}
+
+.category{
+color:#7255df;
+font-weight:bold;
+margin:20px 0 12px
+}
+
 h1{font-size:29px;line-height:1.4}
+
 .seller{margin:18px 0;color:#777}
-.description{margin-top:30px;line-height:1.9;color:#555;white-space:pre-wrap}
-.tags{margin-top:25px;display:flex;gap:8px;flex-wrap:wrap}
-.tag{background:#eee9ff;padding:8px 12px;border-radius:20px;font-size:13px}
-.package{background:white;border:1px solid #e8e5ef;border-radius:13px;padding:23px;position:sticky;top:20px}
-.package h2{font-size:21px;margin-bottom:20px}
-.price{font-size:30px;font-weight:bold;color:#7255df}
-.info{margin:22px 0;line-height:2;color:#666;font-size:14px}
-.order{width:100%;padding:15px;background:#7255df;color:white;border:0;border-radius:8px;font-size:16px;font-weight:bold}
+
+.description{
+margin-top:30px;
+line-height:1.9;
+color:#555;
+white-space:pre-wrap
+}
+
+.tags{
+margin-top:25px;
+display:flex;
+gap:8px;
+flex-wrap:wrap
+}
+
+.tag{
+background:#eee9ff;
+padding:8px 12px;
+border-radius:20px;
+font-size:13px
+}
+
+.package{
+background:white;
+border:1px solid #e8e5ef;
+border-radius:13px;
+padding:23px;
+position:sticky;
+top:20px;
+height:fit-content
+}
+
+.package-tabs{
+display:flex;
+border-bottom:1px solid #eee;
+margin-bottom:22px
+}
+
+.package-tab{
+flex:1;
+padding:13px 5px;
+background:white;
+border:0;
+border-bottom:3px solid transparent;
+font-weight:bold;
+color:#777;
+cursor:pointer;
+font-size:14px
+}
+
+.package-tab.active{
+color:#7255df;
+border-bottom-color:#7255df
+}
+
+.package h2{
+font-size:20px;
+margin-bottom:12px
+}
+
+.price{
+font-size:32px;
+font-weight:bold;
+color:#7255df;
+margin:15px 0
+}
+
+.package-description{
+color:#666;
+line-height:1.7;
+font-size:14px;
+min-height:45px
+}
+
+.info{
+margin:22px 0;
+line-height:2.2;
+color:#666;
+font-size:14px
+}
+
+.order{
+width:100%;
+padding:15px;
+background:#7255df;
+color:white;
+border:0;
+border-radius:8px;
+font-size:16px;
+font-weight:bold;
+cursor:pointer
+}
+
 .order:hover{background:#5d40c7}
-.status{text-align:center;padding:50px;color:#777}
+
+.status{
+text-align:center;
+padding:50px;
+color:#777
+}
+
 @media(max-width:750px){
 .layout{grid-template-columns:1fr}
 .main-image{height:250px}
@@ -58,125 +196,244 @@ Loading Gig Details...
 
 <script>
 const SUPABASE_URL = "https://oarywsmbbqawjhicmszt.supabase.co";
+
 const SUPABASE_KEY = "sb_publishable_iX0eqo0JUGrSBhrOUnDzhA_UZPw5MCP";
 
 const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+SUPABASE_URL,
+SUPABASE_KEY
 );
 
-function safe(value) {
-  return String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
-  })[char]);
+let currentGig = null;
+let selectedPackage = "basic";
+
+function safe(value){
+return String(value ?? '').replace(/[&<>"']/g, char => ({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+})[char]);
 }
 
-async function loadGigDetails() {
+function formatPrice(value){
+if(value === null || value === undefined || value === ''){
+return 'Not set';
+}
+return '$' + safe(value);
+}
 
-  const content = document.getElementById('gig-content');
+function selectPackage(packageName){
 
-  const params = new URLSearchParams(window.location.search);
-  const gigId = params.get('id');
+selectedPackage = packageName;
 
-  if (!gigId) {
-    content.textContent = 'Gig ID not found.';
-    return;
-  }
+if(!currentGig) return;
 
-  try {
+const packages = {
+basic:{
+name:'Basic Package',
+price:currentGig.basic_price,
+description:'Professional Service and Quality Work.'
+},
+standard:{
+name:'Standard Package',
+price:currentGig.standard_price,
+description:'Enhanced Service and Professional Quality.'
+},
+premium:{
+name:'Premium Package',
+price:currentGig.premium_price,
+description:'Premium Service and Best Quality Work.'
+}
+};
 
-    const { data: gig, error } = await supabaseClient
-      .from('gigs')
-      .select('*')
-      .eq('id', gigId)
-      .single();
+const selected = packages[packageName];
 
-    if (error) throw error;
+document.querySelectorAll('.package-tab').forEach(button=>{
+button.classList.toggle(
+'active',
+button.dataset.package === packageName
+);
+});
 
-    const image = gig.image_url
-      ? `<img class="main-image"
-           src="${safe(gig.image_url)}"
-           alt="${safe(gig.title)}">`
-      : `<div class="main-image" style="display:grid;place-items:center;font-size:80px">🎨</div>`;
+document.getElementById('package-name').textContent =
+selected.name;
 
-    content.className = '';
+document.getElementById('package-price').innerHTML =
+formatPrice(selected.price);
 
-    content.innerHTML = `
-      <div class="layout">
+document.getElementById('package-description').textContent =
+selected.description;
 
-        <div>
+}
 
-          ${image}
+function continueToOrder(){
 
-          <div class="category">
-            ${safe(gig.category || 'General Service')}
-          </div>
+const price = currentGig[
+selectedPackage + '_price'
+];
 
-          <h1>${safe(gig.title)}</h1>
+if(price === null || price === undefined || price === ''){
+alert('This package is currently unavailable.');
+return;
+}
 
-          <div class="seller">
-            👤 Gigora Seller
-          </div>
+alert(
+'Selected Package: ' +
+selectedPackage.toUpperCase() +
+'\nPrice: $' + price +
+'\n\nOrder system coming soon!'
+);
 
-          <div class="description">
-            <h2 style="color:#201a35;margin-bottom:15px">
-              About This Gig
-            </h2>
-            ${safe(gig.description || 'No description available.')}
-          </div>
+}
 
-          <div class="tags">
-            ${String(gig.search_tags || '')
-              .split(',')
-              .map(tag => tag.trim())
-              .filter(Boolean)
-              .map(tag => `<span class="tag">${safe(tag)}</span>`)
-              .join('')}
-          </div>
+async function loadGigDetails(){
 
-        </div>
+const content = document.getElementById('gig-content');
 
-        <aside class="package">
+const params = new URLSearchParams(window.location.search);
+const gigId = params.get('id');
 
-          <h2>Basic Package</h2>
+if(!gigId){
+content.textContent = 'Gig ID not found.';
+return;
+}
 
-          <div class="price">
-            $${safe(gig.basic_price)}
-          </div>
+try{
 
-          <div class="info">
-            <p>🚚 Delivery: ${safe(gig.delivery_time || 'Not specified')}</p>
-            <p>✓ Professional Service</p>
-            <p>✓ Quality Work</p>
-          </div>
+const {data:gig,error} = await supabaseClient
+.from('gigs')
+.select('*')
+.eq('id',gigId)
+.single();
 
-          <button class="order"
-            onclick="alert('Order system coming soon!')">
-            Continue to Order
-          </button>
+if(error) throw error;
 
-        </aside>
+currentGig = gig;
 
-      </div>
-    `;
+const image = gig.image_url
+? `<img class="main-image"
+src="${safe(gig.image_url)}"
+alt="${safe(gig.title)}">`
+: `<div class="main-image"
+style="display:grid;place-items:center;font-size:80px">🎨</div>`;
 
-    document.title = gig.title + ' | Gigora';
+content.className = '';
 
-  } catch (error) {
+content.innerHTML = `
 
-    content.className = 'status';
-    content.textContent = 'Error loading gig: ' + error.message;
+<div class="layout">
 
-    console.error(error);
+<div>
 
-  }
+${image}
+
+<div class="category">
+${safe(gig.category || 'General Service')}
+</div>
+
+<h1>${safe(gig.title)}</h1>
+
+<div class="seller">
+👤 Gigora Seller
+</div>
+
+<div class="description">
+
+<h2 style="color:#201a35;margin-bottom:15px">
+About This Gig
+</h2>
+
+${safe(gig.description || 'No description available.')}
+
+</div>
+
+<div class="tags">
+
+${String(gig.search_tags || '')
+.split(',')
+.map(tag=>tag.trim())
+.filter(Boolean)
+.map(tag=>`<span class="tag">${safe(tag)}</span>`)
+.join('')}
+
+</div>
+
+</div>
+
+<aside class="package">
+
+<div class="package-tabs">
+
+<button class="package-tab active"
+data-package="basic"
+onclick="selectPackage('basic')">
+Basic
+</button>
+
+<button class="package-tab"
+data-package="standard"
+onclick="selectPackage('standard')">
+Standard
+</button>
+
+<button class="package-tab"
+data-package="premium"
+onclick="selectPackage('premium')">
+Premium
+</button>
+
+</div>
+
+<h2 id="package-name">Basic Package</h2>
+
+<div class="price" id="package-price">
+${formatPrice(gig.basic_price)}
+</div>
+
+<div class="package-description"
+id="package-description">
+Professional Service and Quality Work.
+</div>
+
+<div class="info">
+
+<p>🚚 Delivery: ${safe(gig.delivery_time || 'Not specified')}</p>
+
+<p>✓ Professional Service</p>
+
+<p>✓ Quality Work</p>
+
+</div>
+
+<button class="order" onclick="continueToOrder()">
+Continue to Order
+</button>
+
+</aside>
+
+</div>
+
+`;
+
+document.title = gig.title + ' | Gigora';
+
+selectPackage('basic');
+
+}catch(error){
+
+content.className = 'status';
+content.textContent = 'Error loading gig: ' + error.message;
+
+console.error(error);
+
+}
+
 }
 
 loadGigDetails();
+
 </script>
 
 </body>
