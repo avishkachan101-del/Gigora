@@ -777,7 +777,7 @@ function switchAuth(mode) {
 }
 
 async function gigoraGoogleLogin() {
-
+alert("Google Login button clicked!");
   const { error } = await supabaseClient.auth.signInWithOAuth({
     provider: 'google',
     options: {
