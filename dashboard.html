@@ -211,7 +211,7 @@ header a{margin-left:8px}
 
 <div class="section">
 
-<h2>My Orders</h2>
+<h2>Orders Received (My Gigs)</h2>
 
 <button class="btn" onclick="loadDashboard()">
 Refresh Orders
@@ -219,6 +219,16 @@ Refresh Orders
 
 <div id="ordersContainer" class="empty">
 Loading orders...
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>Orders I've Placed</h2>
+
+<div id="purchasedOrdersContainer" class="empty">
+Loading your purchases...
 </div>
 
 </div>
@@ -289,7 +299,7 @@ document.getElementById("myGigs").textContent =
 gigCount || 0;
 
 
-// SELLER ORDERS
+// ORDERS RECEIVED AS A SELLER
 
 const {data:orders,error:orderError} =
 await supabaseClient
@@ -301,6 +311,19 @@ await supabaseClient
 if(orderError) throw orderError;
 
 const allOrders = orders || [];
+
+// ORDERS PLACED AS A BUYER
+
+const {data:purchases,error:purchaseError} =
+await supabaseClient
+.from("orders")
+.select("id,gig_id,buyer_id,seller_id,package_name,package_price,status,created_at")
+.eq("buyer_id",currentUser.id)
+.order("created_at",{ascending:false});
+
+if(purchaseError) throw purchaseError;
+
+const myPurchases = purchases || [];
 
 const pending = allOrders.filter(
 o => (o.status || "").toLowerCase() === "pending"
@@ -393,6 +416,60 @@ html += `
 `;
 
 container.innerHTML=html;
+
+// DISPLAY ORDERS PLACED BY THIS USER
+
+const purchasesContainer =
+document.getElementById("purchasedOrdersContainer");
+
+if(myPurchases.length === 0){
+
+purchasesContainer.innerHTML =
+'<p class="empty">You haven\'t placed any orders yet.</p>';
+
+}else{
+
+let purchasesHtml = `
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Price</th>
+<th>Status</th>
+<th>Date</th>
+</tr>
+</thead>
+<tbody>
+`;
+
+myPurchases.forEach(order=>{
+
+const status =
+(order.status || "pending").toLowerCase();
+
+const date = order.created_at
+? new Date(order.created_at).toLocaleDateString()
+: "-";
+
+purchasesHtml += `
+<tr>
+<td>${escapeHTML(order.package_name || "Gig Order")}</td>
+<td>${(Number(order.package_price)||0).toFixed(2)}</td>
+<td><span class="status ${escapeHTML(status)}">${escapeHTML(status)}</span></td>
+<td>${date}</td>
+</tr>
+`;
+
+});
+
+purchasesHtml += `
+</tbody>
+</table>
+`;
+
+purchasesContainer.innerHTML = purchasesHtml;
+
+}
 
 }catch(error){
 
