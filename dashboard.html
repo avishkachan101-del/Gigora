@@ -130,6 +130,33 @@ background:#d4edda;
 color:#155724;
 }
 
+.status.in_progress{
+background:#dbeafe;
+color:#1e40af;
+}
+
+.status-select{
+padding:8px;
+border:1px solid #ddd;
+border-radius:6px;
+background:white;
+}
+
+.status-save{
+padding:8px 12px;
+margin-left:5px;
+border:0;
+border-radius:6px;
+background:#163f39;
+color:white;
+cursor:pointer;
+}
+
+.status-save:disabled{
+opacity:.6;
+cursor:wait;
+}
+
 .status.cancelled{
 background:#f8d7da;
 color:#721c24;
@@ -353,6 +380,7 @@ let html = `
 <th>Package</th>
 <th>Price</th>
 <th>Status</th>
+<th>Update Status</th>
 <th>Date</th>
 </tr>
 </thead>
@@ -361,8 +389,10 @@ let html = `
 
 allOrders.forEach(order=>{
 
-const status =
-(order.status || "pending").toLowerCase();
+const rawStatus = (order.status || "pending").toLowerCase();
+const status = rawStatus === "in progress" ? "in_progress" : rawStatus;
+const statusLabel = status === "in_progress" ? "In Progress" :
+  status.charAt(0).toUpperCase() + status.slice(1);
 
 const date = order.created_at
 ? new Date(order.created_at).toLocaleDateString()
@@ -371,15 +401,24 @@ const date = order.created_at
 const safePackage = escapeHTML(
 order.package_name || "Gig Order"
 );
+const safeOrderId = escapeHTML(order.id);
 
 html += `
 <tr>
 <td>${safePackage}</td>
-<td>$${(Number(order.package_price)||0).toFixed(2)}</td>
+<td>${(Number(order.package_price)||0).toFixed(2)}</td>
 <td>
 <span class="status ${status}">
-${escapeHTML(status)}
+${escapeHTML(statusLabel)}
 </span>
+</td>
+<td>
+<select id="status-${safeOrderId}" class="status-select">
+<option value="pending" ${status === "pending" ? "selected" : ""}>Pending</option>
+<option value="in_progress" ${status === "in_progress" ? "selected" : ""}>In Progress</option>
+<option value="completed" ${status === "completed" ? "selected" : ""}>Completed</option>
+</select>
+<button class="status-save" onclick="updateOrderStatus('${safeOrderId}')">Save</button>
 </td>
 <td>${date}</td>
 </tr>
@@ -400,6 +439,62 @@ console.error("Dashboard Error:",error);
 
 document.getElementById("ordersContainer").textContent =
 "Error loading dashboard: "+error.message;
+
+}
+
+}
+
+
+// SELLER ORDER STATUS UPDATE
+
+async function updateOrderStatus(orderId){
+
+if(!currentUser || !orderId) return;
+
+const select = document.getElementById("status-"+orderId);
+if(!select) return;
+
+const newStatus = select.value;
+const allowedStatuses = ["pending","in_progress","completed"];
+
+if(!allowedStatuses.includes(newStatus)){
+alert("Invalid order status.");
+return;
+}
+
+const button = select.parentElement.querySelector("button");
+if(button){
+button.disabled = true;
+button.textContent = "Saving...";
+}
+
+try{
+
+const {data,error} = await supabaseClient
+.from("orders")
+.update({status:newStatus})
+.eq("id",orderId)
+.eq("seller_id",currentUser.id)
+.select("id,status")
+.single();
+
+if(error) throw error;
+if(!data) throw new Error("Order was not updated.");
+
+alert("Order status updated successfully!");
+await loadDashboard();
+
+}catch(error){
+
+console.error("Order status update error:",error);
+alert("Could not update order status. Please check the orders table UPDATE policy. Details: "+error.message);
+
+}finally{
+
+if(button){
+button.disabled = false;
+button.textContent = "Save";
+}
 
 }
 
