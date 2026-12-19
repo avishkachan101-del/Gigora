@@ -135,6 +135,15 @@ background:#f8d7da;
 color:#721c24;
 }
 
+.status-select{
+max-width:145px;
+padding:8px;
+border:1px solid #ddd;
+border-radius:6px;
+background:white;
+font-size:13px;
+}
+
 .empty{
 color:#888;
 padding:15px 0;
@@ -376,6 +385,7 @@ let html = `
 <th>Package</th>
 <th>Price</th>
 <th>Status</th>
+<th>Update Status</th>
 <th>Date</th>
 </tr>
 </thead>
@@ -400,9 +410,19 @@ html += `
 <td>${safePackage}</td>
 <td>$${(Number(order.package_price)||0).toFixed(2)}</td>
 <td>
-<span class="status ${status}">
+<span class="status ${escapeHTML(status)}">
 ${escapeHTML(status)}
 </span>
+</td>
+<td>
+<select class="status-select"
+aria-label="Update order status"
+onchange="updateOrderStatus('${escapeHTML(order.id)}',this.value)">
+<option value="pending" ${status==="pending"?"selected":""}>Pending</option>
+<option value="in_progress" ${status==="in_progress"?"selected":""}>In Progress</option>
+<option value="completed" ${status==="completed"?"selected":""}>Completed</option>
+<option value="cancelled" ${status==="cancelled"?"selected":""}>Cancelled</option>
+</select>
 </td>
 <td>${date}</td>
 </tr>
@@ -498,6 +518,46 @@ return {
 }[char];
 
 });
+
+}
+
+
+// SELLER CAN UPDATE THE STATUS OF THEIR OWN ORDERS
+
+async function updateOrderStatus(orderId,newStatus){
+
+const allowedStatuses = [
+"pending",
+"in_progress",
+"completed",
+"cancelled"
+];
+
+if(!currentUser || !allowedStatuses.includes(newStatus)){
+alert("Invalid order status.");
+return;
+}
+
+try{
+
+const {error} = await supabaseClient
+.from("orders")
+.update({status:newStatus})
+.eq("id",orderId)
+.eq("seller_id",currentUser.id);
+
+if(error) throw error;
+
+await loadDashboard();
+
+}catch(error){
+
+alert("Could not update order status: "+error.message);
+console.error("Order status update error:",error);
+
+await loadDashboard();
+
+}
 
 }
 
