@@ -521,25 +521,27 @@ return {
 
 function startLiveOrders(){
 
-supabaseClient
-.channel("seller-orders-live")
-.on(
-"postgres_changes",
-{
-event:"*",
-schema:"public",
-table:"orders",
-filter:"seller_id=eq."+currentUser.id
-},
-(payload)=>{
+  // Listen for changes to orders where the current user is the seller.
+  supabaseClient
+    .channel("seller-orders-live")
+    .on("postgres_changes", {
+      event:"*",
+      schema:"public",
+      table:"orders",
+      filter:"seller_id=eq."+currentUser.id
+    }, () => loadDashboard())
+    .subscribe();
 
-console.log("Order Updated:",payload);
-
-loadDashboard();
-
-}
-)
-.subscribe();
+  // Also refresh when an order the current user placed changes status.
+  supabaseClient
+    .channel("buyer-orders-live")
+    .on("postgres_changes", {
+      event:"*",
+      schema:"public",
+      table:"orders",
+      filter:"buyer_id=eq."+currentUser.id
+    }, () => loadDashboard())
+    .subscribe();
 
 }
 
