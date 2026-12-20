@@ -217,6 +217,16 @@ return String(value ?? '').replace(/[&<>"']/g, char => ({
 })[char]);
 }
 
+function formatDeliveryTime(value){
+if(value === null || value === undefined || value === ''){
+return 'Not specified';
+}
+const match = String(value).match(/^\\d+/);
+if(!match) return String(value);
+const days = Number(match[0]);
+return days + (days === 1 ? ' day' : ' days');
+}
+
 function formatPrice(value){
 if(value === null || value === undefined || value === ''){
 return 'Not set';
@@ -447,7 +457,7 @@ Professional Service and Quality Work.
 
 <div class="info">
 
-<p>🚚 Delivery: ${safe(gig.delivery_time || 'Not specified')}</p>
+<p>🚚 Delivery: ${safe(formatDeliveryTime(gig.delivery_time))}</p>
 
 <p>✓ Professional Service</p>
 

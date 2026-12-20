@@ -422,50 +422,13 @@ section{padding:45px 5%}
     <h2>Popular Services</h2>
     <a href="#" onclick="showAll();return false">View all →</a>
   </div>
- <div class="cards" id="serviceCards">
-
-  <p id="loadingGigs" style="grid-column:1/-1;text-align:center;padding:30px;color:#777">
-    Loading latest gigs...
-  </p>
-
-  <p class="empty" id="emptyMessage">
-    No services found. Try another search.
-  </p>
-
-</div>
-    </article>
-
-    <article class="card" data-category="programming" data-search="website development programming wordpress">
-      <div class="card-image img2">💻</div>
-      <div class="card-content">
-        <div class="seller">👤 Web Studio</div>
-        <h3>I will create a modern responsive business website</h3>
-        <div class="rating">★★★★★ <b>New</b></div>
-        <div class="price">Starting at <span>$50</span></div>
-      </div>
-    </article>
-
-    <article class="card" data-category="video" data-search="video editing animation youtube">
-      <div class="card-image img3">🎬</div>
-      <div class="card-content">
-        <div class="seller">👤 Video Pro</div>
-        <h3>I will professionally edit your YouTube videos</h3>
-        <div class="rating">★★★★★ <b>New</b></div>
-        <div class="price">Starting at <span>$20</span></div>
-      </div>
-    </article>
-
-    <article class="card" data-category="writing" data-search="content writing article blog">
-      <div class="card-image img4">✍️</div>
-      <div class="card-content">
-        <div class="seller">👤 Word Master</div>
-        <h3>I will write engaging SEO friendly content for you</h3>
-        <div class="rating">★★★★★ <b>New</b></div>
-        <div class="price">Starting at <span>$10</span></div>
-      </div>
-    </article>
-
-    <p class="empty" id="emptyMessage">No services found. Try another search.</p>
+  <div class="cards" id="serviceCards">
+    <p id="loadingGigs" style="grid-column:1/-1;text-align:center;padding:30px;color:#777">
+      Loading latest gigs...
+    </p>
+    <p class="empty" id="emptyMessage">
+      No services found. Try another search.
+    </p>
   </div>
 </section>
 
@@ -473,7 +436,7 @@ section{padding:45px 5%}
   <div class="cta">
     <h2>Have a skill? Start earning today.</h2>
     <p>Join Gigora and connect with clients from all around the world.<br>Your next opportunity starts here.</p>
-    <button class="btn" onclick="showMessage('Seller registration coming soon!')">Become a Seller →</button>
+    <button class="btn" onclick="openGigoraAuth();switchAuth('register')">Become a Seller →</button>
   </div>
 </section>
 
@@ -507,34 +470,42 @@ function showMessage(message){
   alert(message);
 }
 
-function searchServices(){
+function applyGigFilters(){
   const query=document.getElementById('searchInput').value.toLowerCase().trim();
-  const cards=document.querySelectorAll('.card');
+  const category=window.activeGigCategory || '';
+  const cards=[...document.querySelectorAll('#serviceCards .card')];
   let count=0;
-
   cards.forEach(card=>{
-    const text=(card.innerText+' '+card.dataset.search).toLowerCase();
-    const match=!query||text.includes(query);
+    const text=(card.innerText+' '+(card.dataset.search||'')).toLowerCase();
+    const cardCategory=(card.dataset.category||'').toLowerCase();
+    const categoryMatch=!category || (
+      category==='design' ? /graphic|design/.test(cardCategory) :
+      category==='programming' ? /programming|tech|development/.test(cardCategory) :
+      category==='writing' ? /writing|translation/.test(cardCategory) :
+      category==='video' ? /video|animation/.test(cardCategory) :
+      category==='marketing' ? /marketing/.test(cardCategory) :
+      category==='music' ? /music|audio/.test(cardCategory) :
+      cardCategory.includes(category)
+    );
+    const match=categoryMatch && (!query || text.includes(query));
     card.style.display=match?'block':'none';
-    if(match)count++;
+    if(match) count++;
   });
-
-  document.getElementById('emptyMessage').style.display=count?'none':'block';
+  const empty=document.getElementById('emptyMessage');
+  if(empty) empty.style.display=count?'none':'block';
+}
+function searchServices(){
+  applyGigFilters();
   document.getElementById('services').scrollIntoView({behavior:'smooth'});
 }
-
 function filterServices(category){
-  document.querySelectorAll('.card').forEach(card=>{
-    card.style.display=card.dataset.category===category?'block':'none';
-  });
-  document.getElementById('emptyMessage').style.display='none';
+  window.activeGigCategory=category;
+  applyGigFilters();
 }
-
 function showAll(){
-  document.querySelectorAll('.card').forEach(card=>{
-    card.style.display='block';
-  });
-  document.getElementById('emptyMessage').style.display='none';
+  window.activeGigCategory='';
+  document.getElementById('searchInput').value='';
+  applyGigFilters();
 }
 
 document.getElementById('searchInput').addEventListener('keydown',event=>{
