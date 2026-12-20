@@ -407,6 +407,20 @@ gigForm.addEventListener("submit", async function(e) {
   return;
  }
 
+ const basicPrice = Number(document.getElementById("basic_price").value);
+ const standardPrice = Number(document.getElementById("standard_price").value);
+ const premiumPrice = Number(document.getElementById("premium_price").value);
+
+ if (![basicPrice, standardPrice, premiumPrice].every(price => Number.isFinite(price) && price > 0)) {
+  showStatus("Enter a valid price greater than zero for all packages.", false);
+  return;
+ }
+
+ if (standardPrice < basicPrice || premiumPrice < standardPrice) {
+  showStatus("Package prices must increase: Basic ≤ Standard ≤ Premium.", false);
+  return;
+ }
+
  const publishBtn = document.getElementById("publishBtn");
 
  publishBtn.disabled = true;
@@ -420,11 +434,9 @@ gigForm.addEventListener("submit", async function(e) {
    description: document.getElementById("description").value.trim(),
    search_tags: document.getElementById("search_tags").value.trim(),
    delivery_time: document.getElementById("delivery_time").value,
-   basic_price: Number(document.getElementById("basic_price").value),
-
-standard_price: Number(document.getElementById("standard_price").value),
-
-premium_price: Number(document.getElementById("premium_price").value),
+   basic_price: basicPrice,
+   standard_price: standardPrice,
+   premium_price: premiumPrice,
 
 image_url: uploadedImageUrl
   };
