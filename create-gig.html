@@ -188,6 +188,26 @@ placeholder="Describe your service..."
 required></textarea>
 </div>
 
+<div class="group">
+<label>Search Tags (comma separated)</label>
+<input id="search_tags" type="text" maxlength="250"
+placeholder="logo design, branding, business logo">
+</div>
+
+<div class="group">
+<label>Delivery Time</label>
+<select id="delivery_time" required>
+<option value="">Select delivery time</option>
+<option value="1 day">1 day</option>
+<option value="2 days">2 days</option>
+<option value="3 days">3 days</option>
+<option value="5 days">5 days</option>
+<option value="7 days">7 days</option>
+<option value="14 days">14 days</option>
+<option value="21 days">21 days</option>
+</select>
+</div>
+
 
 <div class="group">
 <label>Basic Package Price (USD)</label>
@@ -398,7 +418,9 @@ gigForm.addEventListener("submit", async function(e) {
    title: document.getElementById("title").value.trim(),
    category: document.getElementById("category").value,
    description: document.getElementById("description").value.trim(),
-  basic_price: Number(document.getElementById("basic_price").value),
+   search_tags: document.getElementById("search_tags").value.trim(),
+   delivery_time: document.getElementById("delivery_time").value,
+   basic_price: Number(document.getElementById("basic_price").value),
 
 standard_price: Number(document.getElementById("standard_price").value),
 
