@@ -433,7 +433,7 @@ gigForm.addEventListener("submit", async function(e) {
    category: document.getElementById("category").value,
    description: document.getElementById("description").value.trim(),
    search_tags: document.getElementById("search_tags").value.trim(),
-   delivery_time: document.getElementById("delivery_time").value,
+   delivery_time: Number.parseInt(document.getElementById("delivery_time").value, 10),
    basic_price: basicPrice,
    standard_price: standardPrice,
    premium_price: premiumPrice,
