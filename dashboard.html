@@ -322,7 +322,7 @@ const {data:orders,error:orderError} =
 await supabaseClient
 .from("orders")
 .select("id,gig_id,buyer_id,seller_id,package_name,package_price,status,created_at")
-.eq("seller_id",currentUser.id)
+.or("buyer_id.eq."+currentUser.id+",seller_id.eq."+currentUser.id)
 .order("created_at",{ascending:false});
 
 if(orderError) throw orderError;
@@ -334,7 +334,8 @@ o => (o.status || "").toLowerCase() === "pending"
 );
 
 const completed = allOrders.filter(
-o => (o.status || "").toLowerCase() === "completed"
+o => o.seller_id === currentUser.id &&
+(o.status || "").toLowerCase() === "completed"
 );
 
 document.getElementById("totalOrders").textContent =
@@ -377,10 +378,11 @@ let html = `
 <table>
 <thead>
 <tr>
+<th>Role</th>
 <th>Package</th>
 <th>Price</th>
 <th>Status</th>
-<th>Update Status</th>
+<th>Order Action</th>
 <th>Date</th>
 </tr>
 </thead>
@@ -393,38 +395,33 @@ const rawStatus = (order.status || "pending").toLowerCase();
 const status = rawStatus === "in progress" ? "in_progress" : rawStatus;
 const statusLabel = status === "in_progress" ? "In Progress" :
   status.charAt(0).toUpperCase() + status.slice(1);
-
+const isSeller = order.seller_id === currentUser.id;
 const date = order.created_at
 ? new Date(order.created_at).toLocaleDateString()
 : "-";
-
-const safePackage = escapeHTML(
-order.package_name || "Gig Order"
-);
+const safePackage = escapeHTML(order.package_name || "Gig Order");
 const safeOrderId = escapeHTML(order.id);
 
 html += `
 <tr>
+<td>${isSeller ? "Seller" : "Buyer"}</td>
 <td>${safePackage}</td>
-<td>${(Number(order.package_price)||0).toFixed(2)}</td>
-<td>
-<span class="status ${status}">
-${escapeHTML(statusLabel)}
-</span>
-</td>
-<td>
+<td>$${(Number(order.package_price)||0).toFixed(2)}</td>
+<td><span class="status ${status}">${escapeHTML(statusLabel)}</span></td>
+<td>${isSeller ? `
 <select id="status-${safeOrderId}" class="status-select">
 <option value="pending" ${status === "pending" ? "selected" : ""}>Pending</option>
 <option value="in_progress" ${status === "in_progress" ? "selected" : ""}>In Progress</option>
 <option value="completed" ${status === "completed" ? "selected" : ""}>Completed</option>
 </select>
 <button class="status-save" onclick="updateOrderStatus('${safeOrderId}')">Save</button>
+` : "Seller is processing your order"}
 </td>
 <td>${date}</td>
 </tr>
 `;
 
-});
+});;
 
 html += `
 </tbody>
